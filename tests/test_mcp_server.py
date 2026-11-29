@@ -7,7 +7,8 @@ app/mcp_servers.json の glossary サーバーを実際に起動し（stdio）�
 import json
 
 import pytest
-from pydantic_ai.messages import ToolCallPart, ToolReturnPart
+from pydantic_ai.messages import ModelResponse, TextPart, ToolCallPart, ToolReturnPart
+from pydantic_ai.models.function import FunctionModel
 from pydantic_ai.models.test import TestModel
 
 from app.mcp_agent import (
@@ -53,6 +54,28 @@ def test_glossary_result_comes_back_through_mcp(tmp_path):
     assert returns and returns[0].tool_name == GLOSSARY_TOOL
     assert str(returns[0].content).strip()  # 検索結果（または「見つかりませんでした」）が戻っている
     assert result.output
+
+
+@pytest.mark.parametrize("lecture", [0, -1, 99])
+def test_quiz_invalid_lecture_is_returned_to_model_through_mcp(tmp_path, lecture):
+    """範囲外の回の案内が例外ではなくツール結果としてモデルに届く。"""
+    def respond(messages, info):
+        returns = [p for m in messages for p in m.parts if isinstance(p, ToolReturnPart)]
+        if not returns:
+            offered = {t.name for t in info.function_tools}
+            assert "glossary_make_quiz" in offered
+            return ModelResponse(parts=[ToolCallPart("glossary_make_quiz", {"lecture": lecture})])
+        content = str(returns[-1].content)
+        assert f"第{lecture}回の用語は見つかりませんでした" in content
+        assert "指定できる回は" in content
+        assert "第1回" in content
+        return ModelResponse(parts=[TextPart(content)])
+
+    result = build_mcp_agent(_glossary_only_config(tmp_path)).run_sync(
+        f"第{lecture}回のクイズを作って", model=FunctionModel(respond)
+    )
+    assert result.usage.requests == 2
+    assert "別の回を指定してください" in result.output
 
 
 def test_describe_servers_tells_command_from_url(tmp_path):

@@ -39,6 +39,15 @@ def test_lecture_summary():
     assert "まだありません" in tools.get_lecture_summary(99)
 
 
+def test_make_quiz_uses_the_requested_lecture():
+    quiz = json.loads(tools.make_quiz(2))
+    terms = [entry for entry in tools.load_glossary() if entry["lecture"] == 2]
+    assert any(
+        quiz == {"question": f"「{entry['term']}」の意味は？", "answer": entry["definition"]}
+        for entry in terms
+    )
+
+
 def test_default_question_of_lecture1_is_answerable_from_glossary():
     """第1回の既定の質問（app.ask）は、第3回のエージェントが用語集で正しく答えられること。"""
     from app.ask import DEFAULT_QUESTION
