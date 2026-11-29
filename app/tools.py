@@ -135,6 +135,7 @@ def make_quiz(lecture: int) -> str:
     """指定した回（1始まりの整数）の講義内容から、確認問題を1問作成して返す。
     
     「第X回の確認問題を出して」のように、利用者が理解度を確かめたいときに使う。
+    用語のない回には、問題を作らず、指定可能な回を案内する。
     """
     glossary = load_glossary()
     
@@ -143,7 +144,9 @@ def make_quiz(lecture: int) -> str:
     
     # 第0回など、用語が存在しない場合のエラーハンドリング
     if not lecture_terms:
-        return f"第{lecture}回の用語は見つかりませんでした。別の回を指定してください。"
+        available = sorted({e["lecture"] for e in glossary})
+        choices = "、".join(f"第{n}回" for n in available)
+        return f"第{lecture}回の用語は見つかりませんでした。指定できる回は{choices}です。この中から別の回を指定してください。"
     
     # ランダムに1つ選ぶ
     term = random.choice(lecture_terms)
