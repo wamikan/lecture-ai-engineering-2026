@@ -1,86 +1,125 @@
 # 第7回 解答
 
-> 作業中（2026-12-06）。ローカル検証まで実施。配布AWSアカウントへのログインと外部変更の承認待ちのため、デプロイ結果は未記入。以下の構成説明と期待差分はコードからの確認であり、実測ログではない。
-
 ## 演習
 
-<!-- アカウント ID・メールアドレス・トークン・パスワード・画面の URL は書かないでください。`aws sts get-caller-identity` の `Arn` にはメールアドレスが含まれるので貼りません。plan は、problem.md の STEP 3 の手順 5 のコマンド（`terraform show -no-color day7.tfplan | sed ...`）の結果から貼ります。終わらなかった STEP は、空欄のままでかまいません。 -->
-
-- STEP 3 の plan の最後の行：
-- STEP 3 の plan のうち、`aws_lambda_function.chat` のブロック（`# aws_lambda_function.chat will be created` の行から、対応する `}` まで）：
-
-```text
-
-```
-
-- STEP 4 の apply の最後の行：
-- STEP 4 の `cloudfront_distribution_id`：
-- STEP 5 のログイン前の API の結果（`curl` の 1 行目）：
-- STEP 5 の Lambda のログ（STEP 5 の手順 7 のコマンドで表示された行）：
+- 実施日：2026-12-06。配布AWSアカウントとStudentロールの一致を確認。リージョンはus-east-1。個人情報と画面URLは掲載しない。
+- ローカル環境：Terraform 1.17.2（公式SHA256照合済み）、固定providerによる`init`・`fmt -check`・`validate`成功、React/Viteの`npm run build`成功。
+- state用S3：公開禁止4項目、AES256暗号化、バージョニング、HTTPS必須を設定し、読み取りでも検証した。
+- STEP 3 のplan：`Plan: 36 to add, 0 to change, 0 to destroy.`。保存した計画の全managed resourceがcreateだけであること、本人メール1件とアカウント制限を確認。
+- STEP 3 のLambdaブロック（IDとメールは伏せた）：
 
 ```text
+# aws_lambda_function.chat will be created
+  + resource "aws_lambda_function" "chat" {
+      + architectures                  = (known after apply)
+      + arn                            = (known after apply)
+      + code_sha256                    = (known after apply)
+      + filename                       = "./.build/chat_lambda.zip"
+      + function_name                  = "simplechat-chat"
+      + handler                        = "index.lambda_handler"
+      + id                             = (known after apply)
+      + invoke_arn                     = (known after apply)
+      + last_modified                  = (known after apply)
+      + memory_size                    = 128
+      + package_type                   = "Zip"
+      + publish                        = false
+      + qualified_arn                  = (known after apply)
+      + qualified_invoke_arn           = (known after apply)
+      + region                         = "us-east-1"
+      + reserved_concurrent_executions = -1
+      + response_streaming_invoke_arn  = (known after apply)
+      + role                           = (known after apply)
+      + runtime                        = "python3.14"
+      + signing_job_arn                = (known after apply)
+      + signing_profile_version_arn    = (known after apply)
+      + skip_destroy                   = false
+      + source_code_hash               = "brxEawySDbKyPxuBaYHMWxOTTst568fAsfmeVyulcu0="
+      + source_code_size               = (known after apply)
+      + tags_all                       = {
+          + "Environment" = "Dev"
+          + "ManagedBy"   = "Terraform"
+          + "Project"     = "simplechat"
+        }
+      + timeout                        = 30
+      + version                        = (known after apply)
 
+      + environment {
+          + variables = {
+              + "MODEL_ID"                = "us.amazon.nova-lite-v1:0"
+              + "SHARED_BEDROCK_ROLE_ARN" = "arn:aws:iam::<ACCOUNT_ID>:role/simplechat-shared-bedrock"
+            }
+        }
+
+      + ephemeral_storage (known after apply)
+
+      + logging_config (known after apply)
+
+      + tracing_config (known after apply)
+    }
 ```
 
-- 気づき・疑問：`allowed_account_ids` による実行先の制限と、保存した plan を apply に渡す手順を併用する。CloudFront/S3 の画面配信と、Cognito によるチャットAPIの認証は別の境界である。未認証POSTの401はAWS上で確認が必要で、Lambdaのモック検証では代替できない。
+- STEP 4 のapply：`Apply complete! Resources: 36 added, 0 changed, 0 destroyed.`
+- `cloudfront_distribution_id`：`E1C0AHEBNZ1DRB`。
+- STEP 5 の未認証API：`curl`によるPOSTでHTTP 401、本文`{"message":"Unauthorized"}`を確認。
+- 本人が招待メールから初回パスワードを設定してログインできたと報告。Cognitoの`Enabled=true`・`UserStatus=CONFIRMED`も読み取り確認。
+- 認証後画面のセッションをエージェントが取得できなかったため、回答比較はAWS CLI/SDKからLambdaを直接呼んだ。これはログイン済みブラウザ→API Gateway→Lambdaの通し試験ではない。この境界の通し確認は未完了。
+- Lambda経由のBedrock回答：15:36:41 JST開始。Nova Lite、入力14・出力383トークン、`end_turn`、HTTP 200、Duration 3784.57ms、Init Duration 317.65ms。
+- 実測ログ（初回512トークン版。質問・回答はテスト用の一般的内容のみ）：
+
+```text
+Using model: us.amazon.nova-lite-v1:0
+Bedrock response: {"output": {"message": {"content": [{"text": "Terraformの`plan`と`apply`は、インフラストラクチャを管理する際によく使用されるコマンドです。以下にその違いを3点で説明します：\n\n### 1. **目的**\n- **plan**: Terraformがインフラストラクチャをどのように変更するかをシミュレートし、変更内容を表示するだけのものです。\n- **apply**: 実際の変更をインフラストラクチャに適用します。\n\n### 2. **実行結果**\n- **plan**: 実行すると、変更内容を表示します。表示される内容には、追加・変更・削除されるリソースが含まれます。ただし、実際の変更は行われません。\n- **apply**: 実行すると、表示された変更内容を実行し、インフラストラクチャを更新します。\n\n### 3. **ユーザーインタラクション**\n- **plan**: ユーザーが変更内容を確認し、問題がないことを確認してから、`apply`コマンドを実行するかどうかを決定します。\n- **apply**: 自動的に変更を適用しますが、ユーザーは`apply`コマンドを実行する前に`plan`コマンドで変更内容を確認することが推奨されます。\n\n以下は、それぞれのコマンドを実際に実行する例です：\n\n#### plan コマンド例\n```sh\nterraform plan\n```\nこのコマンドは変更内容を表示しますが、変更は適用されません。\n\n#### apply コマンド例\n```sh\nterraform apply\n```\nこのコマンドは、表示された変更内容を実行してインフラストラクチャを更新します。実行前にユーザーの確認を求めることもできます。\n\n上記の違いを理解することで、Terraformの変更を安全かつ効果的に管理することができます。"}], "role": "assistant"}}, "stopReason": "end_turn", "usage": {"inputTokens": 14, "outputTokens": 383, "totalTokens": 397, "cacheReadInputTokenCount": 0, "cacheWriteInputTokenCount": 0}}
+REPORT RequestId: 9659a50b-2bb4-4ae1-81b0-c752d98d9c9d	Duration: 3784.57 ms	Billed Duration: 4103 ms	Memory Size: 128 MB	Max Memory Used: 90 MB	Init Duration: 317.65 ms
+```
 
 ## 宿題
 
-<!-- 基礎・実装・発展1・発展2の順に進め、できたところまで書いて提出します。 -->
+- 取り組んだレベル：実装。変更・再デプロイ・同一質問での前後比較を実施。切り戻しまで実施。認証済みブラウザでの回答の通し確認は上記のとおり未完了。
+- 構成：CloudFrontが画面を配信し、S3に画面を保存。Cognitoで利用者を認証し、API Gatewayの`POST /chat`がトークンを検証してLambdaを呼ぶ。LambdaがBedrockのNova Liteを呼び、CloudWatch Logsへモデル・usage・実行時間を記録。Terraform stateは別のS3へ保存。
+- 公開範囲：CloudFrontの画面はURLを知る人が開けるが、S3直接アクセスはOACとバケットポリシーで制限。Cognitoの自己サインアップは無効。本人メール1件のみ利用者を作成。POSTは未認証401、OPTIONSはプリフライト用に認証不要。CORS自体は認証を代替しない。
+- AI利用：Codexで教材調査、コード差分、モックテスト、Terraform計画の解析、承認後のapply・Lambda呼出し、ログ整理、計算、記録下書きを実施。初回パスワード変更とブラウザのログインは本人が実施。外部変更・モデルへの質問送信は本人の個別承認後に実行。
 
-- どこまで進んだか：基礎のデプロイ準備と実装変更のローカル検証まで。基礎・実装ともAWS上の完了は未確認。
-- やったこと：wamikanの`main`を保持した`lec07`ブランチをローカルで作成。フロントエンドを`npm ci --ignore-scripts --no-audit --no-fund`、`npm run build`でビルド。Lambdaの生成上限だけを512から256へ変更し、AWSを呼ばないテストを実行。
-  - Terraform 1.17.2は公式SHA256照合済み。`init -backend=false -lockfile=readonly -input=false`でAWSバックエンドを使わず、固定providerを取得。`fmt -check`、`validate -no-color`に成功（`Success! The configuration is valid.`）。これは実際のAWSのplanや権限確認を代替しない。
-- 基礎の記録（コード確認）：
-  - 動作：実デプロイ・ログイン・回答・ログ・未認証401は未確認。
-  - 公開範囲：CloudFrontが画面を配信し、S3への直接アクセスはOACとバケットポリシーで制限。API Gatewayの`POST /chat`はCognitoユーザープールのトークンが必要。OPTIONSはプリフライト用に認証なし。サインアップは無効で、`allowed_emails`に指定したユーザーのみTerraformで作成する。CORSの設定自体は認証の代わりにならない。
-  - 構成：`frontend_hosting.tf`はCloudFront/S3、`frontend_upload.tf`は画面と設定ファイル、`cognito.tf`はユーザープールと許可ユーザー、`api_gateway.tf`は認証つきAPI、`lambda.tf`はLambda/実行ロール/Bedrock呼出権限/CloudWatch Logs。state保存用S3は別スクリプトで管理する。
-  - 月額試算：未確定。仮の利用量は100人×10回/日×20日=20,000回/月。実ログの`usage.inputTokens`・`usage.outputTokens`を採取してモデルの料金を確認し、20,000×（入力トークン数×入力単価＋出力トークン数×出力単価）で計算する。256は出力上限であり実測トークン数ではない。Lambda/API Gateway/CloudFront/S3/CloudWatch Logsの料金は別に見積もり、無料枠適用前後を区別する。
-- AI ツールを使った箇所と、自分で確かめた範囲：Codexを教材確認・コード差分・モックテスト作成と実行・記録下書きに使用。利用者本人によるAWSログイン・画面確認は未実施。AIが行ったローカル確認と、本人が行った確認を混同しない。
-- 気づき・疑問：コードだけではAWS権限、Cognitoへの実ログイン、モデル応答、実行時間は証明できない。実際のplan/applyとログで確認してから完了レベルを選ぶ。
+### 月額試算
 
-### 実装 の記録
+- 利用量の仮定：100人×10回/日×20日=20,000回/月。単発・履歴なしの同じ質問が続くと仮定。実測1回を使う例示であり、本番の平均ではない。
+- [AWS公式us-east-1料金データ](https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrock/current/us-east-1/index.json)を2026-12-06取得（公開日時：2026-12-04T18:40:17Z）。Nova Lite On-demand、入力$0.00006/1,000 tokens、出力$0.00024/1,000 tokens。キャッシュ・バッチ・無料枠の割引は使わない。
+- 初回512版：20,000×(14×0.00006/1,000＋383×0.00024/1,000)=**$1.8552/月**。
+- 変更256版：20,000×(14×0.00006/1,000＋256×0.00024/1,000)=**$1.2456/月**。ただし回答未完了なので同等の品質では比較できない。
+- 以上はBedrock推論のみ。Lambda・API Gateway・CloudFront・S3・CloudWatch Logs・Cognito等は別料金で、アプリ全体の月額ではない。共有Bedrockへのフォールバックを利用する場合、課金先が異なる可能性もある。無料枠・クレジット・税は含めていない。会話履歴が増えると入力トークン数も増える。
 
-<!-- 実装まで進んだら書きます。 -->
+### 実装の記録
 
-- 変更したところと理由：`simplechat/lambda/index.py`の`inferenceConfig.maxTokens`を512→256に変更。短い説明を返す用途で出力の最大量を抑える。temperature=0.7、topP=0.9、モデル、権限、認証は変更しない。長い回答が途中で切れる可能性があるため、実ログの`stopReason`も比較する。
-- plan の差分（最後の行と、変わるリソース）：未実行。基礎デプロイを元の512で済ませた後にこの変更を適用する。期待する差分は`aws_lambda_function.chat.source_code_hash`の更新のみ。期待値はplanの実測結果ではない。初回デプロイに変更版を使うだけでは「再デプロイして比較」の検証にならない。
-- 変更の前後の結果（同じ質問での違い）：AWS上では未比較。比較用質問は「Terraformのplanとapplyの違いを3点で説明してください。」。`test_generation_limit.py`でmaxTokens=256がBedrock送信ペイロードに入り、会話履歴とレスポンスを保つこと、JSON不正・空メッセージ・上限超過が400でモデルを呼ばないことを確認（2テスト成功）。これはモックであり、実モデルの回答品質・遅延・費用は測定していない。
-- 戻し方と、戻した結果：このブランチの256を512へ戻し、保存したplanでLambda更新だけであることを確認して承認後にapply。適用後、同じ質問で回答と`stopReason`・トークン数・実行時間を再確認する。現時点ではAWS未変更なので切り戻しも未実行。発展へ進む場合は元に戻してから進める。
+- 変更：`simplechat/lambda/index.py`の`inferenceConfig.maxTokens`だけ512→256。出力の最大量を抑える目的。モデル・temperature=0.7・topP=0.9・IAM権限・認証は変更しない。
+- モックテスト：256版で`test_generation_limit.py`の2テストが成功。送信上限と会話履歴・返却応答を確認。不正JSON・空文字・4001文字の入力は400となりモデルを呼ばない。
+- 更新plan：`Plan: 0 to add, 1 to change, 0 to destroy.`。Lambdaの`source_code_hash`更新だけ。保存済みplanのSHA256を承認対象と照合して適用。
+- 更新apply：`Apply complete! Resources: 0 added, 1 changed, 0 destroyed.`。
+- 変更前・変更後・切り戻し後で同じ質問「Terraformのplanとapplyの違いを3点で説明してください。」、履歴なし、各1回（合計3回）。SDK再試行は無効。結果の本文とメタデータは[results/comparison.json](results/comparison.json)に保存。
 
-### 発展1 の記録
+|項目|変更前512|変更後256|
+|---|---|---|
+|実行開始（JST）|15:36:41|15:37:42|
+|HTTP status|200|200|
+|入力tokens|14|14|
+|出力tokens|383|256|
+|stopReason|end_turn|max_tokens|
+|Duration|3784.57ms|3390.39ms|
+|Init Duration|317.65ms|358.74ms|
+|内容|3点と例を回答して完了|2点目の説明途中で切断|
 
-<!-- 発展1 まで進んだら書きます。API キーは書きません。 -->
+- 評価：出力は約33.2%減ったが、回答品質を損なった。HTTP 200だけで正常と判断せず、`stopReason=max_tokens`と回答末尾も確認した。各1回かつ両方コールドスタートで、temperatureも0ではないため、応答時間や品質の一般的な改善効果は断定しない。
+- 戻し方：maxTokensを512へ戻し、Lambdaコード1件だけの更新planを保存して承認後にapplyする。`Plan: 0 to add, 1 to change, 0 to destroy.`の切り戻しplanを保存し、本人承認後に適用。`Apply complete! Resources: 0 added, 1 changed, 0 destroyed.`。コードハッシュが変更前と同じ値に戻ったことを確認。16:05:10 JSTに同じ質問を1回送信し、HTTP 200・入力14/出力365 tokens・`end_turn`、Duration 4099.79ms、Init Duration 325.14ms。3点の説明が最後まで出力され、512で正常完了することを確認した。
+- 256版のテストとコードは`f5f1fe4`に保存済み。現ローカルのテスト期待値は切り戻し先の512へ戻し、同じ2テストに成功。
 
-- 接続先と、使ったモデル：
-- API の仕様（認証・リクエストとレスポンスの形）：
-- API キーの渡し方：
-- 観測した失敗と、その原因・修正の根拠：
-- 動作の結果（Lambda のログなど）：
-- 元に戻した結果（発展2 に進む場合。plan の最後の行と、ログの `Using model:`）：
+### 発展1・発展2
 
-### 発展2 の記録
+未実施。実装比較の結果と観測範囲を優先して記録した。
 
-<!-- 発展2 まで進んだら書きます。plan やログは、必要な部分を貼り付けてかまいません（アカウント ID・メールアドレスは伏せます。plan は STEP 3 の手順 5 のコマンドの結果から貼ります）。 -->
+### 切り戻し後の検証
 
-- 2-1 判断の基準（Green を出す前に決めたもの）：
-- 2-1 Green の変更：
-- 2-1 各段階の plan の最後の行（エイリアス化・カナリア・切り替え・切り戻し）：
-- 2-1 カナリアの結果（バージョンごとの回数、ログで見た違い）：
-- 2-1 切り替えたか、切り戻したか、その理由：
-- 2-1 切り戻しにかかった時間：
-- 2-1 Terraform を通さずに切り戻したときの plan と、どちらにそろえたか：
-- 2-2 使った AI と、指示（貼り付け）：
-- 2-2 ① デプロイの報告と、自分の判断：
-- 2-2 ② カナリアの状況の報告と、自分の判断：
-- 2-2 ③ 切り替えの報告と、自分の判断：
-- 2-2 AI の誤り・ルールに反した動き、自分で行った 2-1 との違い：
+- 元の512トークン版に復帰し、回答完了を実測。HTTP成功だけでなく終了理由と内容も確認した。
+- 切り戻し後の`terraform plan -detailed-exitcode`は`No changes. Your infrastructure matches the configuration.`、終了コード0。AWS実物とコードに差分がないことを確認。
 
 ## 片付け
 
-<!-- 宿題まで書き終え、もう AWS を使わないと決めたときに片付けて、この欄を書いて push します。
-     期限を過ぎても発展を続ける場合は「後で行う」を選んで予定の時期を書き、片付けたらこの欄を書き直して push します。 -->
-
-- 片付けの状況：この作業ではAWSリソースをまだ作成していない。作成後、提出・検証が終わって利用者が片付けを承認した時点で実行し、結果を追記する。既存リソースの有無は未確認。
-- `terraform destroy` の最後の行：
-- state 用のバケットの削除（`delete-state-bucket.sh` の最後の行。バケット名に含まれるアカウント ID は伏せます）：
+- 状況：未実施。AWSリソースは稼働中。切り戻し・通し確認・提出前レビュー後、本人の承認を得て片付ける予定。具体的な削除日時は未確定。Codespaces停止ではAWSリソースは消えない。
+- `terraform destroy`：未実行。state用バケット削除も未実行。削除は別途承認を得て行う。

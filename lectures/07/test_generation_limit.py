@@ -37,7 +37,7 @@ class GenerationLimitTest(unittest.TestCase):
             })}, None)
         self.assertEqual(result["statusCode"], 200)
         payload = json.loads(self.client.invoke_model.call_args.kwargs["body"])
-        self.assertEqual(payload["inferenceConfig"]["maxTokens"], 256)
+        self.assertEqual(payload["inferenceConfig"]["maxTokens"], 512)
         self.assertEqual(payload["inferenceConfig"]["temperature"], 0.7)
         self.assertEqual(payload["inferenceConfig"]["topP"], 0.9)
         self.assertEqual(len(payload["messages"]), 3)
