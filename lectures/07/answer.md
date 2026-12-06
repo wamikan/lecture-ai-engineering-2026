@@ -72,12 +72,20 @@ Bedrock response: {"output": {"message": {"content": [{"text": "Terraformの`pla
 REPORT RequestId: 9659a50b-2bb4-4ae1-81b0-c752d98d9c9d	Duration: 3784.57 ms	Billed Duration: 4103 ms	Memory Size: 128 MB	Max Memory Used: 90 MB	Init Duration: 317.65 ms
 ```
 
+### 気づき・疑問
+
+Terraformでは、保存したplanを確認してから適用することで、実行する変更を事前に把握できた。また、未認証APIの401確認とLambda単体の動作確認では検証する範囲が異なる。個別の確認だけで全体が動くと判断せず、認証済み画面から回答までの通し確認も必要だと気づいた。
+
 ## 宿題
 
 - 取り組んだレベル：実装。変更・再デプロイ・同一質問での前後比較を実施。切り戻しまで実施。認証済みブラウザでの回答の通し確認は上記のとおり未完了。
 - 構成：CloudFrontが画面を配信し、S3に画面を保存。Cognitoで利用者を認証し、API Gatewayの`POST /chat`がトークンを検証してLambdaを呼ぶ。LambdaがBedrockのNova Liteを呼び、CloudWatch Logsへモデル・usage・実行時間を記録。Terraform stateは別のS3へ保存。
 - 公開範囲：CloudFrontの画面はURLを知る人が開けるが、S3直接アクセスはOACとバケットポリシーで制限。Cognitoの自己サインアップは無効。本人メール1件のみ利用者を作成。POSTは未認証401、OPTIONSはプリフライト用に認証不要。CORS自体は認証を代替しない。
 - AI利用：Codexで教材調査、コード差分、モックテスト、Terraform計画の解析、承認後のapply・Lambda呼出し、ログ整理、計算、記録下書きを実施。初回パスワード変更とブラウザのログインは本人が実施。外部変更・モデルへの質問送信は本人の個別承認後に実行。
+
+### 気づき・疑問
+
+生成上限を下げると出力トークン数は減ったが、HTTP 200でも回答が途中で切れることが分かった。成功判定には終了理由と回答内容の確認も必要である。適切な上限を決めるには、長さの異なる複数の質問で回答完了率を比較したい。また、速度の比較にはコールドスタートと通常実行を分け、試行回数を増やす必要がある。
 
 ### 月額試算
 
