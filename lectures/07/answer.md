@@ -129,5 +129,11 @@ Terraformでは、保存したplanを確認してから適用することで、�
 
 ## 片付け
 
-- 状況：未実施。AWSリソースは稼働中。切り戻し・通し確認・提出前レビュー後、本人の承認を得て片付ける予定。具体的な削除日時は未確定。Codespaces停止ではAWSリソースは消えない。
-- `terraform destroy`：未実行。state用バケット削除も未実行。削除は別途承認を得て行う。
+- 状況：済（2026-12-06 JST）。提出済み・当面利用しないという本人の指示と削除承認を受け、公式の順序で片付けた。
+- 削除計画：`Plan: 0 to add, 0 to change, 36 to destroy.`。配布アカウント・Studentロールを再確認し、保存したdestroy planのSHA256を確認して適用した。
+- アプリ削除の最後の行：`Apply complete! Resources: 0 added, 0 changed, 36 destroyed.`（保存済みdestroy planを`terraform apply`へ渡したため、この表記になっている）。
+- state用S3：`terraform state list`が空であることを確認後、全バージョン・削除マーカー計25件とバケットを削除。`backend.hcl`も削除した。
+- 公式`delete-state-bucket.sh`はローカルシェルでJMESPathクエリの解釈エラーになったため、同じ確認・全バージョン削除・バケット削除の順序をAWS公式SDKで実施。対象バケットと配布アカウントを再確認し、state残存チェックは省略していない。
+- 残存確認：AWS APIで画面用S3・state用S3・CloudFront配信・OAC・Lambda・API Gateway・Cognitoユーザープール・Lambda用IAMロール・CloudWatch Logsの不存在を確認。エラーが権限不足ではなく、対象不存在を示すことも確認した。
+- Codespaces：同じリポジトリで稼働していた`super-duper spoon`を停止し、GitHub上の停止完了表示を確認。未コミット変更とストレージは残した。
+- 再開方法：GitHubのコード・解答・比較記録は残る。AWSの利用権限がある間は、公式STEP 2からstate用S3の作成、画面ビルド、設定、init/plan/applyをやり直して再構築する。削除済みアプリ・ログ・stateの復元はできず、URLとログイン設定は作り直しになる。授業の一時的な共有Bedrockロールには利用期限があるため、再開時は利用可否を確かめる。
