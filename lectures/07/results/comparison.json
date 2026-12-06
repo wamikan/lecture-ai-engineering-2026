@@ -1,0 +1,65 @@
+[
+  {
+    "stage": "before",
+    "startedUtc": "2026-12-06T06:36:41.626332+00:00",
+    "question": "Terraformのplanとapplyの違いを3点で説明してください。",
+    "codeSha256": "brxEawySDbKyPxuBaYHMWxOTTst568fAsfmeVyulcu0=",
+    "maxTokens": 512,
+    "model": "us.amazon.nova-lite-v1:0",
+    "metadata": {
+      "usage": {
+        "inputTokens": 14,
+        "outputTokens": 383,
+        "totalTokens": 397,
+        "cacheReadInputTokenCount": 0,
+        "cacheWriteInputTokenCount": 0
+      },
+      "stopReason": "end_turn"
+    },
+    "report": "REPORT RequestId: 9659a50b-2bb4-4ae1-81b0-c752d98d9c9d\tDuration: 3784.57 ms\tBilled Duration: 4103 ms\tMemory Size: 128 MB\tMax Memory Used: 90 MB\tInit Duration: 317.65 ms\t",
+    "httpStatus": 200,
+    "answer": "Terraformの`plan`と`apply`は、インフラストラクチャを管理する際によく使用されるコマンドです。以下にその違いを3点で説明します：\n\n### 1. **目的**\n- **plan**: Terraformがインフラストラクチャをどのように変更するかをシミュレートし、変更内容を表示するだけのものです。\n- **apply**: 実際の変更をインフラストラクチャに適用します。\n\n### 2. **実行結果**\n- **plan**: 実行すると、変更内容を表示します。表示される内容には、追加・変更・削除されるリソースが含まれます。ただし、実際の変更は行われません。\n- **apply**: 実行すると、表示された変更内容を実行し、インフラストラクチャを更新します。\n\n### 3. **ユーザーインタラクション**\n- **plan**: ユーザーが変更内容を確認し、問題がないことを確認してから、`apply`コマンドを実行するかどうかを決定します。\n- **apply**: 自動的に変更を適用しますが、ユーザーは`apply`コマンドを実行する前に`plan`コマンドで変更内容を確認することが推奨されます。\n\n以下は、それぞれのコマンドを実際に実行する例です：\n\n#### plan コマンド例\n```sh\nterraform plan\n```\nこのコマンドは変更内容を表示しますが、変更は適用されません。\n\n#### apply コマンド例\n```sh\nterraform apply\n```\nこのコマンドは、表示された変更内容を実行してインフラストラクチャを更新します。実行前にユーザーの確認を求めることもできます。\n\n上記の違いを理解することで、Terraformの変更を安全かつ効果的に管理することができます。"
+  },
+  {
+    "stage": "after",
+    "startedUtc": "2026-12-06T06:37:42.408695+00:00",
+    "question": "Terraformのplanとapplyの違いを3点で説明してください。",
+    "codeSha256": "iTEJxSs+I567gbeCpLd60lchGRDdG6Dcoq9IPo91f5k=",
+    "maxTokens": 256,
+    "model": "us.amazon.nova-lite-v1:0",
+    "metadata": {
+      "usage": {
+        "inputTokens": 14,
+        "outputTokens": 256,
+        "totalTokens": 270,
+        "cacheReadInputTokenCount": 0,
+        "cacheWriteInputTokenCount": 0
+      },
+      "stopReason": "max_tokens"
+    },
+    "report": "REPORT RequestId: 61b49556-1e51-48ac-9ca3-b4ba9e84826f\tDuration: 3390.39 ms\tBilled Duration: 3750 ms\tMemory Size: 128 MB\tMax Memory Used: 90 MB\tInit Duration: 358.74 ms\t",
+    "httpStatus": 200,
+    "answer": "Terraformはインフラストラクチャをコードとして管理するためのツールです。`terraform plan` と `terraform apply` は、Terraformのインフラストラクチャを管理する上で重要なコマンドですが、異なる機能を提供します。以下にその違いを3点で説明します：\n\n### 1. 実行目的\n- **terraform plan**:\n  - **目的**: 変更を適用する前に、Terraformが実行するアクションの概要を表示します。\n  - **機能**: 実行するアクションの詳細な計画を生成し、変更がどのような影響を与えるかをユーザーに提示します。\n\n- **terraform apply**:\n  - **目的**: 計画された変更を実際にインフラストラクチャに適用します。\n  - **機能**: `terraform plan` で確認した変更をもとに、インフラストラクチャを更新します。\n\n### 2. 実行内容\n- **terraform plan**:\n  - **実行内容**: 現在の状態と要求された状態を比較し、必要な変更点を表示します。\n  - **出力**: 変更の詳細な計画がテキスト形式で"
+  },
+  {
+    "stage": "rollback",
+    "startedUtc": "2026-12-06T07:05:10.147988+00:00",
+    "question": "Terraformのplanとapplyの違いを3点で説明してください。",
+    "codeSha256": "brxEawySDbKyPxuBaYHMWxOTTst568fAsfmeVyulcu0=",
+    "maxTokens": 512,
+    "model": "us.amazon.nova-lite-v1:0",
+    "metadata": {
+      "usage": {
+        "inputTokens": 14,
+        "outputTokens": 365,
+        "totalTokens": 379,
+        "cacheReadInputTokenCount": 0,
+        "cacheWriteInputTokenCount": 0
+      },
+      "stopReason": "end_turn"
+    },
+    "report": "REPORT RequestId: dd5fa04d-ff34-4aaf-80c7-e773493fd7ba\tDuration: 4099.79 ms\tBilled Duration: 4425 ms\tMemory Size: 128 MB\tMax Memory Used: 90 MB\tInit Duration: 325.14 ms\t",
+    "httpStatus": 200,
+    "answer": "Terraformの`plan`と`apply`は、インフラストラクチャを管理する際に重要なコマンドですが、それらは異なる目的を持っています。以下に、その違いを3点で説明します。\n\n1. **目的と使用シーン**:\n    - **plan**: `terraform plan` コマンドは、Terraformが実行する変更を表示するために使用されます。ユーザーが変更内容を確認し、それらが期待通りであるかを確認するためのものです。\n    - **apply**: `terraform apply` コマンドは、`plan`で確認した変更を実際に実行します。つまり、インフラストラクチャを更新します。\n\n2. **変更の適用**:\n    - **plan**: 変更の計画を表示するだけで、実際の変更は行われません。ユーザーは計画を確認し、手動で承認する必要があります。\n    - **apply**: 変更の計画を確認した後、ユーザーが明示的に承認することで、変更が実際に適用されます。\n\n3. **フィードバックの提供**:\n    - **plan**: 変更の詳細な説明を提供します。例えば、何が追加されるか、何が変更されるか、何が削除されるかなど、具体的な変更内容がユーザーに表示されます。\n    - **apply**: 変更を実行するだけでなく、変更が成功したかどうか、または失敗した場合の詳細なエラーメッセージも表示します。\n\nこれらの違いにより、ユーザーは`plan`コマンドを使用して変更をプレビューし、安全にインフラストラクチャの変更を確実に行うことができます。`apply`コマンドは、変更が承認された後に実際の変更を適用するために使用されます。"
+  }
+]
